@@ -4,6 +4,8 @@
 
 *Version 1.6 — final manuscript · public edition. Editorial proof by Codex on v1.5; verified by Quill. Links to study records resolve inside this repository.*
 
+*DOI: [10.5281/zenodo.25644541](https://doi.org/10.5281/zenodo.25644541)*
+
 ## Abstract
 
 Can a small set of experts serve most of a video diffusion model’s routing decisions? We tested MAGI-2 Preview on an RTX 5070 with 12 GB of VRAM and 48 GB of host RAM. WanGP generated a 10-second, 896 × 512 clip in 2 h 28 min at 100 denoising steps. On a repeat of the same prompt and seed we recorded both guidance branches at seven steps.
