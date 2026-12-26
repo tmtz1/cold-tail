@@ -1,0 +1,49 @@
+{
+  "run_id": "baseline_p01_dialogue-s42-40",
+  "attempt_id": "p01_dialogue-s42-40__20261224T224539Z__d078",
+  "phase": "experiment",
+  "date": "2026-12-24T22:45:39Z",
+  "ended_utc": "2026-12-24T23:45:42Z",
+  "prompt_id": "p01_dialogue",
+  "prompt_sha256": "fcb9d1eb846b5d330e7eac9ee55e2b8cc468bbd9a4de94670abf5091ca7236f9",
+  "seed": 42,
+  "config": "configs/baseline-jobs/p01_dialogue-s42-40.json",
+  "config_sha256": "64cdf4407c152b51cb9672c726c69d8997e5352a6394f1d0b74b1d274808dfc3",
+  "wanGP_commit": "57dacc42903f0e7e7bff46c771edf6f232d5a801",
+  "wanGP_patch": "Preflight recorded modified magi2_model.py and preview_model.py. Exact runtime diffs were not archived with this review.",
+  "env": {
+    "gpu": "GeForce RTX 5070 (12227 MiB)",
+    "host": "Ubuntu on WSL2, 48 GB host RAM, 40 GB VM cap"
+  },
+  "exit_code": 0,
+  "status": "ok",
+  "measurements": {
+    "wall_seconds": 3603,
+    "process_elapsed_seconds": 3601,
+    "mp4_generation_seconds": 3575,
+    "gpu_idle_mib": 293,
+    "vram_peak_sampled_mib": 6341,
+    "ram_peak_vmhwm_kib": 39076484,
+    "disk_read_bytes": 3132076201988,
+    "disk_write_bytes": 13602816,
+    "disk_cancelled_write_bytes": 5636096
+  },
+  "outputs": [
+    {
+      "path": "runs/baseline_p01_dialogue-s42-40/attempts/p01_dialogue-s42-40__20261224T224539Z__d078/2026-12-24-17h45m37s_seed42_context a sunlit morning kitchen in a small apartmentA woman in a grey hoodie stands at the counte.mp4",
+      "sha256": "0b21b29193ab9c8854708a455c0347f5f90f7cc532d21775f32d1e9b8921677e",
+      "bytes": 5799356,
+      "frames": 125,
+      "fps": 12.5,
+      "format": "H.264, 896x512, 10 s, AAC stereo 44100 Hz"
+    }
+  ],
+  "quality": {
+    "reference_steps": 100,
+    "reference_sha256": "7eb4ba3e7a301468a2a7ccae2db14551d55bd4c0ed8fc4ff28399b9ad21b626a",
+    "psnr": 16.35111,
+    "ssim": 0.697591,
+    "blind_review": "pending"
+  },
+  "notes": "Status records completion only. See docs/2026-12-25-40-step-review.md for timing definitions, visual review and audio limitations."
+}

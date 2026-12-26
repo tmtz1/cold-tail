@@ -1,0 +1,49 @@
+{
+  "run_id": "baseline_p05_short-s42-40",
+  "attempt_id": "p05_short-s42-40__20261224T234543Z__fcbe",
+  "phase": "experiment",
+  "date": "2026-12-24T23:45:43Z",
+  "ended_utc": "2026-12-25T00:45:32Z",
+  "prompt_id": "p05_short",
+  "prompt_sha256": "f45b2a4be4f2bbad27856cd2eceaaaa0fab5162bddc5de372ef85f297ea92f27",
+  "seed": 42,
+  "config": "configs/baseline-jobs/p05_short-s42-40.json",
+  "config_sha256": "a6576b68225f6748375f3060533ec8c4753dd40b018392973ba798b0b5feeb4b",
+  "wanGP_commit": "57dacc42903f0e7e7bff46c771edf6f232d5a801",
+  "wanGP_patch": "Preflight recorded modified magi2_model.py and preview_model.py. Exact runtime diffs were not archived with this review.",
+  "env": {
+    "gpu": "GeForce RTX 5070 (12227 MiB)",
+    "host": "Ubuntu on WSL2, 48 GB host RAM, 40 GB VM cap"
+  },
+  "exit_code": 0,
+  "status": "ok",
+  "measurements": {
+    "wall_seconds": 3589,
+    "process_elapsed_seconds": 3588.22,
+    "mp4_generation_seconds": 3558,
+    "gpu_idle_mib": 274,
+    "vram_peak_sampled_mib": 6407,
+    "ram_peak_vmhwm_kib": 38415176,
+    "disk_read_bytes": 3205899033220,
+    "disk_write_bytes": 389120,
+    "disk_cancelled_write_bytes": 0
+  },
+  "outputs": [
+    {
+      "path": "runs/baseline_p05_short-s42-40/attempts/p05_short-s42-40__20261224T234543Z__fcbe/2026-12-24-18h45m25s_seed42_A red fox trots through fresh snow at dawn, breath steaming, soft crunching footsteps..mp4",
+      "sha256": "1e44e375a2b4ea775b450b0c34a9bcf95378af30d4e7012471724bfc45cb1d6b",
+      "bytes": 6263768,
+      "frames": 125,
+      "fps": 12.5,
+      "format": "H.264, 896x512, 10 s, AAC stereo 44100 Hz"
+    }
+  ],
+  "quality": {
+    "reference_steps": 100,
+    "reference_sha256": "f2d32112a43021eeebadd016eea367ffd33708935151da68e2f30efcc74f7340",
+    "psnr": 18.592964,
+    "ssim": 0.673656,
+    "blind_review": "pending"
+  },
+  "notes": "Status records completion only. See docs/2026-12-25-40-step-review.md for timing definitions, visual review and audio limitations."
+}

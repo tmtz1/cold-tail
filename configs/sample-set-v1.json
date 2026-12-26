@@ -1,0 +1,55 @@
+{
+  "name": "cold-tail sample set v1",
+  "status": "DRAFT — freeze (hash) at first baseline run",
+  "date": "2026-12-21",
+  "seeds": [
+    42,
+    1337
+  ],
+  "runs_per_prompt": 2,
+  "total_clips": 12,
+  "settings": {
+    "resolution": "896x512",
+    "video_length": 125,
+    "fps": 12.5,
+    "num_inference_steps": 100,
+    "guidance_scale": 5.0,
+    "audio_guidance_scale": 7.0,
+    "flow_shift": 7.0,
+    "sample_solver": "unipc"
+  },
+  "model": "magi2 (MAGI-2 Preview), WanGP commit 57dacc4",
+  "notes": "Prompts follow MAGI-2's caption layout where the model supports it (p01, p02, p03, p04, p06); p05 is a plain sentence on purpose.",
+  "prompts": [
+    {
+      "id": "p01_dialogue",
+      "kind": "dialogue + action",
+      "text": "context: a sunlit morning kitchen in a small apartment\nA woman in a grey hoodie stands at the counter, half-turned toward the doorway, gesturing with one hand. She speaks, waits, then smiles and shakes her head. Medium handheld shot, warm window light.\naesthetics: style=realistic drama; mood=warm; color=golden morning tones\naudio: language=English; speakers=<subject 1>; ambience=coffee maker hum, birds outside the window\nsubjects:\n - <subject 1> | a woman in her late twenties (center; facing right) :: gender=female; age_group=young adult; clothing=grey hoodie\ntimeline:\n - 00:00.0-00:05.0 medium shot of <subject 1> speaking toward the doorway\n   - dialogue <subject 1>: You're late again. (00:01.0-00:02.5)\n - 00:05.0-00:10.0 close-up of <subject 1> smiling and shaking her head\n   - dialogue <subject 1>: I made coffee anyway. (00:06.0-00:07.5)"
+    },
+    {
+      "id": "p02_camera",
+      "kind": "camera move, landscape",
+      "text": "context: a high mountain ridge at sunrise\nA wide landscape of snow-dusted peaks above a low sea of clouds. The camera glides forward slowly, then rises gently over the ridge. Soft dawn light, distant haze.\naesthetics: style=cinematic documentary; mood=serene; color=cool blue and pale gold\naudio: language=English; speakers=none; ambience=wind, distant birds\ntimeline:\n - 00:00.0-00:05.0 wide shot of a mountain ridge above a sea of clouds\n   - camera: slow forward glide\n - 00:05.0-00:10.0 the camera rises gently over the ridge to reveal the far valley"
+    },
+    {
+      "id": "p03_texture",
+      "kind": "close-up, texture",
+      "text": "context: an old wooden workbench in a workshop\nExtreme close-up of an oiled walnut tabletop scattered with brass filings and fine sawdust. A hand draws a polishing cloth slowly along the grain. Raking window light picks out the pores.\naesthetics: style=macro photography; mood=focused; color=warm brown and brass\naudio: language=English; speakers=none; ambience=cloth on wood, faint workshop quiet\ntimeline:\n - 00:00.0-00:05.0 extreme close-up of the wood grain, brass filings glinting\n   - action: a polishing cloth enters from the right and drags slowly left\n - 00:05.0-00:10.0 the cloth lifts; the polished strip catches the light"
+    },
+    {
+      "id": "p04_crowd",
+      "kind": "crowd, group scene",
+      "text": "context: a busy night market alley\nA street vendor fans skewers over glowing charcoal while three customers lean in and talk. Lanterns and steam fill the narrow lane behind them. Handheld, over-the-shoulder framing.\naesthetics: style=street documentary; mood=lively; color=saturated reds and golds\naudio: language=English; speakers=<subject 1>,<subject 2>; ambience=market chatter, sizzling grill\nsubjects:\n - <subject 1> | a night-market vendor in an apron (center-left; facing right) :: gender=male; age_group=middle-aged; clothing=dark apron\n - <subject 2> | a customer in a red jacket (right; facing left) :: gender=female; age_group=young adult; clothing=red jacket\ntimeline:\n - 00:00.0-00:04.0 medium shot of <subject 1> turning skewers over the grill\n - 00:04.0-00:07.0 <subject 2> leans in and points at the grill\n   - dialogue <subject 2>: Extra spicy on mine. (00:04.5-00:06.0)\n - 00:07.0-00:10.0 the crowd shifts as plumes of steam rise through the lantern light"
+    },
+    {
+      "id": "p05_short",
+      "kind": "short plain prompt",
+      "text": "A red fox trots through fresh snow at dawn, breath steaming, soft crunching footsteps."
+    },
+    {
+      "id": "p06_long_structured",
+      "kind": "long structured caption, two speakers",
+      "text": "context: domestic drama in a sunlit family kitchen\nA teenage girl and her father argue across a kitchen island in morning light. Static camera, soft window light, moderate depth of field.\naesthetics: style=realistic cinematic drama; mood=tense; color=warm natural tones\naudio: language=English; speakers=<subject 1>,<subject 2>; ambience=quiet kitchen room tone\nsubjects:\n - <subject 1> | teenage girl, the daughter (right of the island; facing left) :: gender=female; age_group=teenager; clothing=grey hoodie\n - <subject 2> | middle-aged man, the father (left of the island; facing right) :: gender=male; age_group=middle-aged; clothing=white shirt\ntimeline:\n - 00:00.0-00:05.0 medium shot of <subject 1>, frustrated, speaking to <subject 2>\n   - dialogue <subject 1>: You never listen. (00:01.0-00:02.5)\n - 00:05.0-00:10.0 reverse shot of <subject 2>, who answers softly\n   - dialogue <subject 2>: I'm listening now. (00:06.0-00:07.5)"
+    }
+  ]
+}
