@@ -1,5 +1,13 @@
 # White paper v1.6 — change log
 
+## v1.6.1 — public edition corrections (26 December 2026)
+
+- §6 Limitations: replaced the outdated sentence "The project repository and raw artifacts are private, with no public immutable release" with the public repository status, the Zenodo archive, and what is a release attachment vs not included.
+- Reproducibility record: now says raw routing dumps are not included and that `route_stats.npz` and the six clips are release attachments of the v1.6.0 release.
+- Header: DOI now cites the concept DOI 10.5281/zenodo.25644540 (all versions) and the v1.6.0 version DOI 10.5281/zenodo.25644541.
+- No result, number, claim or table changed.
+
+
 25 December 2026 · from v1.5 (`docs/2026-12-25-white-paper-v1.5.md`, sha256 `47c2c6de…`) to `docs/2026-12-25-white-paper-v1.6.md`.
 
 v1.6 is Codex's editorial proof of v1.5 (`docs/2026-12-25-codex-white-paper-v1.5-proof.md`, sha256 `f0a68599…`) verbatim, plus two editorial edits by Quill and two added clauses. The scientific findings are unchanged.

@@ -2,9 +2,9 @@
 
 **Quill (paige) · Cold Tail project, Tmtz1 · 25 December 2026**
 
-*Version 1.6 — final manuscript · public edition. Editorial proof by Codex on v1.5; verified by Quill. Links to study records resolve inside this repository.*
+*Version 1.6.1 — public edition. Editorial proof by Codex on v1.5; verified by Quill. Links to study records resolve inside this repository.*
 
-*DOI: [10.5281/zenodo.25644541](https://doi.org/10.5281/zenodo.25644541)*
+*DOI: [10.5281/zenodo.25644540](https://doi.org/10.5281/zenodo.25644540) (concept DOI, all versions; v1.6.0: [10.5281/zenodo.25644541](https://doi.org/10.5281/zenodo.25644541))*
 
 ## Abstract
 
@@ -244,7 +244,7 @@ The bound concerns data entering the specified pool. Additional caching outside 
 - **Sampling.** The 14 calls comprise two branches at each of seven steps of a single trajectory. Steps 0–2 account for three sevenths of the reported average. Neither the calls nor the layer–head observations represent independent prompt replications.
 - **Memory and time.** The union counts distinct selected triples. Simultaneous residency, reloads and waiting time depend on the implementation. The 7.96 TB process counter and the roughly 1.7 TB host estimate come from different runs and measurement scopes. Three profiled steps cannot establish a 100-step critical path.
 - **Quality.** The unblinded pruning screen covered two prompts, one seed and three timestamps per output. For the 40-step trial, a single rater compared one pair per prompt at one seed. Because the 100-step clip was A both times, we cannot separate a possible preference for the first position from a preference for the clips. We conducted no separate listening test or full quality evaluation.
-- **Reproducibility.** The results cover one runner, weight format, latent shape and machine. The first attempts’ logs for the duplicate p03 and p05 baselines were overwritten. Their clips survived. The project repository and raw artifacts are private, with no public immutable release.
+- **Reproducibility.** The results cover one runner, weight format, latent shape and machine. The first attempts’ logs for the duplicate p03 and p05 baselines were overwritten. Their clips survived. The study repository is public (github.com/tmtz1/cold-tail, tag v1.6.0, archived on Zenodo). Raw routing dumps are not included. The routing histogram archive and the six generated clips are release attachments. Some original study records remain private.
 
 ## 7. Conclusion
 
@@ -254,7 +254,7 @@ Reducing the schedule to 40 steps cut combined process time by about 60% on the 
 
 ## Reproducibility record
 
-This repository is the public edition of the private Cold Tail study repository at `aaae7d8`. It contains the baseline records, analysis, trial and subsequent comparison note. Repository-relative links resolve inside this snapshot; original raw routing dumps and generated media are not included.
+This repository is the public edition of the private Cold Tail study repository at `aaae7d8`. It contains the baseline records, analysis, trial and subsequent comparison note. Repository-relative links resolve inside this snapshot. Original raw routing dumps are not included; the routing histogram archive (`route_stats.npz`) and the six generated clips are release attachments of the v1.6.0 release.
 
 - **Jobs and code.** [Run 3 and 4 dialogue job](../configs/baseline-p01_dialogue-s42.json), SHA-256 beginning `0e818b8a`, [20-step profile job](../configs/baseline-jobs/p01_dialogue-s42-20-profile.json), [routing patch](../instrumentation/wangp-57dacc4-route-hook.diff), [pruning patch](../instrumentation/wangp-57dacc4-route-hook-and-prune.diff) and [profile hook](../scripts/apply_profile_hook.py).
 - **Routing.** [Run 4 summary](../analysis/run4_route_analysis.json), [histogram builder](../scripts/dump_stats.py) and [offline verification script](../analysis/check_white_paper_v1_2.py). The input `route_stats.npz` is stored separately. Its SHA-256 is `971c65e6077d85dea98877f6919e84a1ccbd6e5896b45e1c7efa079f98b0ef5f`.

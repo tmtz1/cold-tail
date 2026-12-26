@@ -1,8 +1,8 @@
 # Cold Tail
 
-An experimental study of expert routing in MAGI-2 Preview on limited-memory hardware. The [paper (v1.6)](docs/white-paper.md) describes the methods, results, and limitations. This is a public snapshot of the study; the private working records are not included.
+An experimental study of expert routing in MAGI-2 Preview on limited-memory hardware. The [paper (v1.6.1)](docs/white-paper.md) describes the methods, results, and limitations. This is a public snapshot of the study; the private working records are not included.
 
-**DOI:** [10.5281/zenodo.25644541](https://doi.org/10.5281/zenodo.25644541) · release [v1.6.0](https://github.com/tmtz1/cold-tail/releases/tag/v1.6.0)
+**DOI:** [10.5281/zenodo.25644540](https://doi.org/10.5281/zenodo.25644540) (all versions) · v1.6.0: [10.5281/zenodo.25644541](https://doi.org/10.5281/zenodo.25644541) · release [v1.6.1](https://github.com/tmtz1/cold-tail/releases/tag/v1.6.1) · [v1.6.0](https://github.com/tmtz1/cold-tail/releases/tag/v1.6.0)
 
 The measured 90% coverage target was **not met** in the sampled trajectory. The experiment is not a claim that sparse video models cannot be optimized, nor a completed cache-policy evaluation.
 
