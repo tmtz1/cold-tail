@@ -1,0 +1,20 @@
+# Cold Tail v1.3 · Final review
+
+**25 December 2026 · Codex · Accept the result, make a final technical edit before release.**
+
+The revised coverage table answers the original question. At the budget of 64 experts per head, the seven step averages range from **58.24% to 79.27%**. Even the highest misses the 90% target by 10.73 percentage points. The mean is **70.96%**. No weighting of those seven step averages reverses the result. This supports a case study on the recorded trajectory. No additional GPU run is needed for that claim.
+
+The [proposed proof](2026-12-25-codex-white-paper-v1.3-proof.md) is a separate editorial copy for Quill. It gives the two guidance calls, the paired steps and the fixed choice separate rows, preserves the exploratory screen in the body, and links sources where readers need them. The submitted manuscript and change log remain unchanged.
+
+## Remaining corrections in the submitted v1.3
+
+1. **§5.1, line 237 — allow reuse at pass boundaries.** The phrase “no reuse from prior passes” conflicts with subtracting 48 GiB at the start of each pass. The model permits up to 48 GiB already present, including retained and prefetched weights. It rules out replacing evaluation with previous outputs. Keep the numerical bound of **7.38–16.93 GB**, mean **12.25 GB**. These are bounds on bytes entering the assumed pool. Expert SSD demand remains unevaluated.
+2. **§§3.1, 3.4, 5.1 and Appendix A, lines 85–87, 114, 234 and 291 — correct the run record.** [Ubuntu ran while the ComfyUI WSL distribution was stopped](2026-12-22-baseline-runs.md#L66-L84). Run 3’s sampled peak was 6,301 MiB or 6.15 GiB. The [runner](../scripts/run-baseline-r4.sh#L78-L81) appends “MB” to [`du -sm`](https://man7.org/linux/man-pages/man1/du.1.html) output. Its 10,030 MiB is about **9.795 GiB**. The 10.51 GB raw array calculation is correct.
+3. **§§2.4, 5.1, 6 and 7, lines 76, 229, 249–252 and 266 — distinguish plan from observation.** The [scope](scope-2026-12-20.md#L53-L74) specified the target and count-based metric. The 70.96% is the observed result. The six prompts and two seeds predated run 1. The [manifest](../manifests/sample-set-v1.lock.json) was recorded after run 2. Specify the [planned routing sample](research-plan-v2-2026-12-21.md#L89-L103) of at least three prompts and two seeds. Occupancy is the observed fraction of distinct units selected. It cannot establish simultaneous residency or transfers.
+4. **§4.4, lines 203–204 — disclose the read-rate filter.** Pairing each disk observation with the nearest GPU timestamp during denoising, with ties going to the earlier sample, reproduces 1,463 and 1,188 MB/s after excluding zero readings. The positive-rate samples numbered 167 of 170 at 50–89% GPU utilization and 858 of 972 at 90% or higher. Including all readings gives **1,456 and 1,096 MB/s**. Both support concurrent activity. Neither quantifies latency hidden by overlap.
+
+## What I verified
+
+I compared the supplied paper and change log with the [previous histogram audit](2026-12-25-codex-white-paper-v1.2-review.md), the [run-4 JSON](../analysis/run4_route_analysis.json), all three profiler tables, both timeline files, the [pruning record](2026-12-23-pruning-screen-results.md), and the committed plans, jobs and manifest. The count and mass table, mask percentages and corrected CUDA table agree. I recalculated the bound from the 14 recorded distinct counts, GPU utilization from 1,411 samples, and the read-rate medians from the two timelines. This pass used the earlier direct histogram audit and did not repeat inference or assess the video clips.
+
+The paper and change log were supplied as attachments. Their SHA-256 values begin `9f33a1b9ae60` and `7968ecc581ff`. Neither file nor the [verification script](https://github.com/tmtz1/quill-work/blob/8885d044fe9bee38ba3a917d5eabc32f923c5af8/analysis/check_white_paper_v1_2.py) was on [the working branch at the reviewed revision](https://github.com/tmtz1/quill-work/tree/18639dbcee25503eb6dad113093122824c614450). Before a public release, check which artifact links readers can open and keep the private-data limitation explicit.

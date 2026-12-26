@@ -1,16 +1,18 @@
 # Cold Tail
 
-An experimental study of expert routing in MAGI-2 Preview on limited-memory hardware. The [paper](docs/white-paper-v1.5.md) describes the methods, results, and limitations. This is a curated public snapshot; the operational workspace remains private.
+An experimental study of expert routing in MAGI-2 Preview on limited-memory hardware. The [paper (v1.6)](docs/white-paper.md) describes the methods, results, and limitations. This is a public snapshot of the study; the private working records are not included.
 
 The measured 90% coverage target was **not met** in the sampled trajectory. The experiment is not a claim that sparse video models cannot be optimized, nor a completed cache-policy evaluation.
 
 ## What is included
 
-- The v1.5 paper, selected job files and prompts, aggregate results, and profiling tables.
-- An environment-gated instrumentation patch for WanGP revision `57dacc42903f0e7e7bff46c771edf6f232d5a801`.
-- Scripts to convert trusted routing dumps to histograms and analyze them, plus the original offline numeric review script.
+- The v1.6 paper with its change log and verification note, plus the review records (`docs/`).
+- Both instrumentation patches for WanGP revision `57dacc42903f0e7e7bff46c771edf6f232d5a801`: the routing hook and the exploratory pruning hook.
+- Job files, prompt set and manifest (`configs/`, `manifests/`), the runner and analysis scripts (`scripts/`), and the runner smoke tests (`tests/`).
+- Analysis records: the run-4 route summary, the 20-step profile tables and timelines (`analysis/`).
+- The two 40-step trial result records (`results/experiment/`).
 
-The original raw routing dumps, histogram archive, output videos, some experiment records, model weights, and WanGP itself are **not included**. Consequently the original results cannot be independently recomputed from this repository alone. You can collect new data with the patch and compare your results; exact reproduction is not guaranteed.
+The original raw routing dumps, model weights, and WanGP itself are **not included**. The histogram archive (`route_stats.npz`) and the six generated clips are release attachments rather than repository files. Consequently the original results cannot be independently recomputed from this repository alone; you can collect new data with the patch and compare your results, and exact reproduction is not guaranteed.
 
 ## Repeating the routing experiment
 
@@ -34,6 +36,6 @@ Capture alone does not reproduce the paper's profiling, pruning tests, visual ev
 
 ## Attribution and licensing
 
-The project is presented by **Tmtz1**. It used AI-assisted research and review; roles and model versions should only be attributed when supported by the project record. Publication preparation used the Hermes harness with the model identified by the current runtime as `gpt-6.1-terra`; this is not a claim that this model conducted the original experiments.
+The project is presented by **Tmtz1**. The paper was written by Quill (paige) and independently reviewed by Codex (OpenAI, via the Hermes harness).
 
-WanGP and the model are separate third-party works, with their own licenses and terms. The patch contains context from WanGP; the applicable upstream license is included in `LICENSES/WanGP-LICENSE.txt`. This snapshot does not grant rights to model weights or third-party dependencies. Project-original material is provided under the MIT license in `LICENSE`; third-party terms remain separate.
+WanGP and the model are separate third-party works, with their own licenses and terms. The patch contains context from WanGP; the applicable upstream license is included in `LICENSES/WanGP-LICENSE.txt`. This snapshot does not grant rights to model weights or third-party dependencies. Project-original code is provided under the MIT license in `LICENSE`; the paper and docs in `docs/` are under CC BY 4.0 (see `LICENSES/CC-BY-4.0.txt`); third-party terms remain separate.

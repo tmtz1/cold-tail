@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cold Tail run result",
+  "description": "One record per WanGP run. All measurements from research-plan-v2 section 5.",
+  "type": "object",
+  "required": [
+    "run_id", "phase", "date", "prompt_id", "seed", "status",
+    "wanGP_commit", "env", "measurements", "outputs"
+  ],
+  "properties": {
+    "run_id": {"type": "string", "description": "e.g. baseline_p01_dialogue_s42"},
+    "phase": {"type": "string", "enum": ["baseline", "instrumentation", "experiment"]},
+    "date": {"type": "string", "description": "ISO date/timestamp (UTC)"},
+    "config": {"type": "string", "description": "Name/path of the settings JSON used"},
+    "config_sha256": {"type": "string"},
+    "prompt_id": {"type": "string"},
+    "prompt_sha256": {"type": "string"},
+    "seed": {"type": "integer"},
+    "wanGP_commit": {"type": "string"},
+    "wanGP_patch": {"type": "string", "description": "diff file or 'none'"},
+    "repo_commit": {"type": "string"},
+    "env": {
+      "type": "object",
+      "properties": {
+        "python": {"type": "string"},
+        "torch": {"type": "string"},
+        "cuda": {"type": "string"},
+        "gpu": {"type": "string"},
+        "driver": {"type": "string"},
+        "host": {"type": "string"}
+      }
+    },
+    "measurements": {
+      "type": "object",
+      "properties": {
+        "wall_seconds": {"type": "number"},
+        "load_seconds": {"type": "number"},
+        "per_step_seconds_median": {"type": "number"},
+        "vram_peak_reserved_bytes": {"type": "integer"},
+        "vram_peak_sampled_mib": {"type": "number"},
+        "ram_peak_vmhwm_kib": {"type": "integer"},
+        "disk_read_bytes": {"type": "integer"},
+        "disk_write_bytes": {"type": "integer"}
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"type": "string"},
+          "format": {"type": "string"},
+          "frames": {"type": "integer"},
+          "fps": {"type": "number"}
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "properties": {
+        "psnr": {"type": "number"},
+        "ssim": {"type": "number"},
+        "lpips": {"type": "number"},
+        "audio_spectral_diff": {"type": "number"},
+        "blind_review": {"type": "string"}
+      }
+    },
+    "status": {"type": "string", "enum": ["ok", "failed", "timeout"]},
+    "notes": {"type": "string"}
+  }
+}

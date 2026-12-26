@@ -1,0 +1,15 @@
+{
+  "model_type": "magi2",
+  "prompt": "A red fox trots through fresh snow at dawn, breath steaming, soft crunching footsteps.",
+  "seed": 42,
+  "num_inference_steps": 100,
+  "guidance_scale": 5.0,
+  "audio_guidance_scale": 7.0,
+  "flow_shift": 7.0,
+  "sample_solver": "unipc",
+  "video_length": 125,
+  "resolution": "896x512",
+  "image_mode": 0,
+  "image_prompt_type": "",
+  "prompt_enhancer": ""
+}

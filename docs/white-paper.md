@@ -1,8 +1,8 @@
 # Cold Tail — Measuring the expert working set of a 114B sparse video diffusion transformer
 
-**Cold Tail project · Tmtz1 · 25 December 2026**
+**Quill (paige) · Cold Tail project, Tmtz1 · 25 December 2026**
 
-*Version 1.5 — public edition, adapted from the original draft with privacy redactions and corrections from the v1.5 editorial review.*
+*Version 1.6 — final manuscript · public edition. Editorial proof by Codex on v1.5; verified by Quill. Links to study records resolve inside this repository.*
 
 ## Abstract
 
@@ -10,7 +10,7 @@ Can a small set of experts serve most of a video diffusion model’s routing dec
 
 Our pre-specified target was to cover 90% of expert assignments using at most 25% of the experts. Even choosing the best 64 of 256 experts separately for each layer, head and sampled step covered only **70.96% of assignments** on average. The seven step averages ranged from **58.24% to 79.27%**. A single fixed selection across the sample covered **59.52%**. Both guidance branches together referenced **52.98–56.03 GiB** of distinct expert weights per sampled step. SSD fetch volume remains unevaluated.
 
-In a separate 20-step profile, attention accounted for approximately 58% of self CUDA time at three sampled steps. If these costs hold across 100 steps and attention runs largely in series, attention alone would take about 85 minutes against a 60-minute goal. A 40-step trial on two prompts took about an hour per clip, but in a blind comparison the owner preferred the 100-step clip for both prompts; the 60-minute target for a 100-step clip remains unmet. The model ran on the target hardware. Its routing fell short of the proposed concentration target on this sample.
+In a separate 20-step profile, attention accounted for approximately 58% of self CUDA time at three sampled steps. If these costs hold across 100 steps and attention runs largely in series, attention alone would take about 85 minutes against a 60-minute goal. At 40 steps, two clips took 60 min 3 s and 59 min 49 s. With step counts hidden, the owner preferred the 100-step clip for both prompts. All four 100-step baselines exceeded the 60-minute target. The model ran on the target hardware. Its routing fell short of the proposed concentration target on this sample.
 
 ## 1. Research question
 
@@ -46,14 +46,14 @@ In visual diffusion, [SplitMoE](https://arxiv.org/abs/2609.38140) studies the ev
 
 ### 2.4 Pre-specified threshold and analysis choices
 
-The 20 December scope was committed on 21 December at 14:39 CST, before the first 100-step attempt at 19:49 CST. The proposed 12 GB profile required both of the following.
+The [20 December scope](scope-2026-12-20.md#L53-L93) was committed on 21 December at 14:39 CST, before the first 100-step attempt at 19:49 CST. The proposed 12 GB profile required both of the following.
 
 1. At least 90% assignment coverage using at most 25% of the experts.
 2. Modeled SSD fetch within the stated 5–10 GB per step budget.
 
-The scope defined assignment coverage per layer and step. We implement the 25% budget as 64 experts per head, combine the two guidance branches before ranking, and give the sampled steps equal weight. We also test a flexible allocation of 768 experts per layer. The original analysis script used routing weights for its coverage curves. Section 4.2 reports counts and weights under three selection rules.
+The scope defined assignment coverage per layer and step. We implement the 25% budget as 64 experts per head, combine the two guidance branches before ranking, and give the sampled steps equal weight. We also test a flexible allocation of 768 experts per layer. The [original analysis script](../scripts/analyze_routes.py#L109-L126) used routing weights for its coverage curves. Section 4.2 reports counts and weights under three selection rules.
 
-The coverage condition failed on this sample. We did not run the proposed cache simulation or establish the policy savings mentioned in the original decision criteria. The 21 December plan separately set a practical target of 60 minutes for a 100-step clip.
+The coverage condition failed on this sample. We did not run the proposed cache simulation or establish the policy savings mentioned in the original decision criteria. The [21 December plan](research-plan-v2-2026-12-21.md#L182-L186) separately set a practical target of 60 minutes for a 100-step clip.
 
 ## 3. Method
 
@@ -61,11 +61,11 @@ The coverage condition failed on this sample. We did not run the proposed cache 
 
 The test machine had an RTX 5070 (12,227 MiB reported VRAM, sm_120), a Core Ultra 7 265F and 48 GB RAM. We used the Ubuntu distribution under WSL2 with a 40 GB VM memory cap, WanGP at `57dacc4` and NVFP4 expert weights. About 48 GB of disk space remained when we staged the instrumented repeat.
 
-The first two baseline attempts ran without exclusive use of the VM. For runs 3 and 4, only Ubuntu ran in WSL, with the separate separate distribution stopped and Salad paused. Preflight checked available memory, swap and GPU activity. The baseline runner enforced at least 36 GiB of available memory and less than 256 MiB of swap use.
+The first two baseline attempts ran without exclusive use of the VM. For runs 3 and 4, only Ubuntu ran in WSL, with the separate ComfyUI WSL distribution stopped and Salad paused. Preflight checked available memory, swap and GPU activity. The baseline runner enforced at least 36 GiB of available memory and less than 256 MiB of swap use.
 
 ### 3.2 Sample and settings
 
-The initial sample file already contained six prompts and seeds 42 and 1337. Its hash matches the manifest recorded at 12:06 CST on 22 December, after runs 1 and 2 and before run 3. The formal lock came later than planned. The prompt contents were unchanged.
+The [initial sample file](../configs/sample-set-v1.json) already contained six prompts and seeds 42 and 1337. Its hash matches the [manifest](../manifests/sample-set-v1.lock.json) recorded at 12:06 CST on 22 December, after runs 1 and 2 and before run 3. The formal lock came later than planned. The prompt contents were unchanged.
 
 | Setting | Baseline and routing repeat |
 |---|---|
@@ -74,19 +74,19 @@ The initial sample file already contained six prompts and seeds 42 and 1337. Its
 | Guidance | Video 5.0, audio 7.0 |
 | Seed reported here | 42 |
 
-The 100-step baseline completed for dialogue (p01), camera movement (p02), texture (p03) and a short prompt (p05). The crowd (p04) and structured caption (p06) prompts and the second seed remain outside the results. The routing plan called for at least three prompts and two seeds, with every step recorded for the default prompt. **Only p01 at seed 42 supplied routing data, at seven steps.**
+The 100-step baseline completed for dialogue (p01), camera movement (p02), texture (p03) and a short prompt (p05). The crowd (p04) and structured caption (p06) prompts and the second seed remain outside the results. The [routing plan](research-plan-v2-2026-12-21.md#L89-L103) called for at least three prompts and two seeds, with every step recorded for the default prompt. **Only p01 at seed 42 supplied routing data, at seven steps.**
 
 ### 3.3 Baselines and repeatability
 
-Run 1 stopped at step 98 when a progress pipe broke. We redirected logs to files. The kernel terminated run 2 at step 46 under memory pressure. Roughly 15 GB of VM memory use was outside the process, with the source unresolved. We introduced the VM and memory checks described above.
+[Run 1](2026-12-22-baseline-runs.md) stopped at step 98 when a progress pipe broke. We redirected logs to files. The kernel terminated run 2 at step 46 under memory pressure. Roughly 15 GB of VM memory use was outside the process, with the source unresolved. We introduced the VM and memory checks described above.
 
-Run 3 completed. Run 4 repeated the p01 job with the routing hook. The decoded frame sequences matched exactly in that pair. The duplicate p03 and p05 attempts also matched on decoded video and audio within each pair. These checks establish agreement for the outputs compared. They do not test equality of internal latents or every future run.
+Run 3 completed. [Run 4](2026-12-22-route-hook-and-run4.md) repeated the p01 job with the routing hook. The decoded frame sequences matched exactly in that pair. The [duplicate p03 and p05 attempts](2026-12-24-duplicate-runs.md) also matched on decoded video and audio within each pair. These checks establish agreement for the outputs compared. They do not test equality of internal latents or every future run.
 
 ### 3.4 Routing instrumentation
 
 A hook in `MultiHeadMoE.forward` recorded the six indices and weights selected for each token, layer and head. The router selects on sigmoid scores plus an expert bias, then normalizes the selected scores without the bias and scales them by 4.9. The recorded weights therefore sum to 4.9 per token and head. This common scale cancels in coverage fractions.
 
-We sampled steps 0, 1, 2, 8, 33, 66 and 99. Each had two sequential classifier-free guidance (CFG) calls, with 57,875 tokens in the conditional branch and 58,023 in the unconditional branch. The 14 calls produced 504 tensor files and 14 metadata files. The runner’s disk-usage check reported 10,030 MiB (about 9.795 GiB). The raw arrays contain 2,102,853,312 assignments, each with a one-byte index and four-byte weight, or 10,514,266,560 bytes (10.51 GB) before file overhead.
+We sampled steps 0, 1, 2, 8, 33, 66 and 99. Each had two sequential classifier-free guidance (CFG) calls, with 57,875 tokens in the conditional branch and 58,023 in the unconditional branch. The 14 calls produced 504 tensor files and 14 metadata files. The [runner’s disk-usage check](../scripts/run-baseline-r4.sh#L78-L81) reported 10,030 MiB (about 9.795 GiB). The raw arrays contain 2,102,853,312 assignments, each with a one-byte index and four-byte weight, or 10,514,266,560 bytes (10.51 GB) before file overhead.
 
 ### 3.5 Metrics
 
@@ -104,15 +104,15 @@ Using p01 routing mass pooled across all 14 calls, we masked the lowest-ranked 2
 
 ### 3.8 40-step trial and blind comparison
 
-The 21 December plan set a practical target of 60 minutes for a 100-step clip. On 24 December we repeated the p01 dialogue and p05 short jobs at 40 steps, seed 42. The compared job files changed only `num_inference_steps`; both records flag local WanGP edits whose exact changes were unavailable. Both ran through the same runner and validation.
+On 24 December we repeated the p01 dialogue and p05 short jobs at seed 42. The only change in each job file was to reduce `num_inference_steps` from 100 to 40. The [trial records](2026-12-25-40-step-review.md#L49-L56) flag local changes in two WanGP files. The exact changes were unavailable for comparison.
 
-After the trial the owner compared each 40-step clip with its 100-step reference from the same prompt and seed. A local page played the two clips under labels A and B and disclosed the step counts only after the pick; the 100-step clip was labelled A in both pairs. The owner did not know which label was which before choosing. The comparison covered one rater, one pair per prompt and no audio listening test.
+The owner compared each 40-step clip with its 100-step reference from the same prompt and seed. The local player asked which take the owner would use. It showed clips A and B and revealed the step counts only after both choices. A was the 100-step clip in both pairs. The comparison covered one rater and one pair per prompt. There was no separate listening test. The two trial result records still list the blind review as pending, and no separate ratings export was kept alongside the player.
 
 ## 4. Results
 
 ### 4.1 Baseline
 
-The 100-step p01 baseline produced a 10-second H.264 clip with AAC audio in **2 h 28 min 25 s** (8,905 s). Peak sampled GPU memory was **6,301 MiB (6.15 GiB)**. The high-water mark for resident process memory was approximately 38.5 GiB, anonymous resident memory peaked around 29.3 GiB, and VM available memory fell to about 10.5 GiB. Swap use stayed near 1 MiB.
+The [100-step p01 baseline](2026-12-22-baseline-runs.md#L66-L84) produced a 10-second H.264 clip with AAC audio in **2 h 28 min 25 s** (8,905 s) by the queue timer. The [process log](2026-12-25-40-step-review.md#L87-L108) recorded 2 h 28 min 31 s including setup and teardown. Peak sampled GPU memory was **6,301 MiB (6.15 GiB)**. The high-water mark for resident process memory was approximately 38.5 GiB, anonymous resident memory peaked around 29.3 GiB, and VM available memory fell to about 10.5 GiB. Swap use stayed near 1 MiB.
 
 Process I/O accounting reported 7.96 TB of reads, about 0.9 GB/s over the run. These counters include more than expert traffic and cannot determine wall time lost to storage. The other three completed baseline prompts took roughly 2 h 28 min to 2 h 30 min each.
 
@@ -176,14 +176,14 @@ If the step-19 attention time is representative of the 100-step schedule and att
 
 ### 4.5 Exploratory pruning results
 
-The pruning masks used one pooled ranking per layer and head. Reselecting the least-used experts at every call would have excluded less weight. The percentages below describe the original routing mass on **p01**, before any rerouting.
+The [pruning masks](../scripts/make_prune_masks.py#L19-L39) used one pooled ranking per layer and head. Reselecting the least-used experts at every call would have excluded less weight. The percentages below describe the original routing mass on **p01**, before any rerouting.
 
 | Fraction masked | Reselect each call, range | Fixed mask, range over calls | Fixed mask, pooled mean |
 |---|---:|---:|---:|
 | 25% | 0.33–2.63% | 2.01–6.17% | 3.77% |
 | 50% | 3.62–13.88% | 9.03–24.45% | 15.91% |
 
-The 20-step screen applied those fixed masks to **p03 and p05**. We did not measure the excluded share of those prompts’ original routing mass.
+The [20-step screen](2026-12-23-pruning-screen-results.md) applied those fixed masks to **p03 and p05**. We did not measure the excluded share of those prompts’ original routing mass.
 
 | Prompt | Mask | Average PSNR (dB) | SSIM |
 |---|---:|---:|---:|
@@ -198,18 +198,24 @@ The walnut scene remained coherent in the sampled frames. The fox prompt asks fo
 
 ### 4.6 40-step trial
 
-The 40-step review records the trial and the blind comparison.
+The [40-step review](2026-12-25-40-step-review.md#L32-L77) documents the trial, the unblinded frame inspection and the audio measurements. The owner’s comparison followed that review.
 
 | Seed 42 | Runner wall | Process elapsed | Sampled GPU peak | Worker reads |
 |---|---:|---:|---:|---:|
 | p01 dialogue | **60m03s** | 60m01s | 6,341 MiB | 3.13 TB |
 | p05 short | **59m49s** | 59m48.22s | 6,407 MiB | 3.21 TB |
 
-Runner wall comes from the attempt record; GNU time measured the process in `stderr-time.log`. The mean runner wall was 59m56s, with one of two clips inside the 60-minute limit. The 100-step baselines took 2 h 28 min to 2 h 30 min each. At 40 steps the cost was about 90 s per step, the same per-step pace as at 100 steps.
+The runner recorded a mean wall time of 59 min 56 s. Only p05 finished within an hour. Worker reads include all sampled reads by the worker and its child processes. They cannot isolate SSD traffic for experts.
 
-Both clips passed the runner's validation: 125 frames at 896 × 512 and 12.5 fps, a 44.1 kHz stereo AAC track, fully decodable, exit code 0. In an unblinded review of contact sheets and full-resolution frames against the 100-step references, the dialogue kept its gesture, shot change and face, and the fox kept its stride and a readable face and legs. Two defects appeared at both step counts: both fox clips carried effectively silent audio (stereo peaks −83.21 dBFS at 40 steps and −83.12 dBFS at 100), and the second dialogue line began about 1.2 s late in both. PSNR and SSIM against the 100-step reference were 16.35 dB / 0.698 for dialogue and 18.59 dB / 0.674 for the fox; these measure pixel differences and not equal quality.
+Both jobs exited successfully. Each clip decoded fully, with 125 frames at 896 × 512 and 12.5 fps and a 44.1 kHz stereo AAC track. In the unblinded frame inspection, the dialogue retained the gesture and change of shot. The fox kept its stride, and its face and legs remained distinct.
 
-In the blind comparison, the owner reportedly picked the 100-step clip for both prompts. Across the two prompt pairs, process elapsed time fell by 59.8% in aggregate; the 40-step output was not preferred over the baseline on either pair. We did not adopt 40 steps as the production setting, and the plan's 60-minute target for a 100-step clip remains unmet. The remaining planned baselines (p04, p06 and the second seed) were not run.
+Both fox tracks were effectively silent. Their stereo peaks were −83.21 dBFS at 40 steps and −83.12 dBFS at 100. The speech recognizer placed the start of the second dialogue line about 1.2 s late in both clips.
+
+Against the 100-step references, PSNR and SSIM were 16.35 dB and 0.698 for dialogue and 18.59 dB and 0.674 for the fox. These metrics quantify pixel differences. They cannot establish equal quality.
+
+We compared [elapsed process time measured by GNU time](2026-12-25-40-step-review.md#L87-L108) for the same two prompts at each step count. The combined time fell from 17,893 s to 7,189.22 s, a **59.8% reduction**. Each run averaged about 90 s per step including overhead.
+
+The owner’s reported choices were A for both prompts, favoring the 100-step clips. We did not adopt 40 steps for production. All four completed 100-step baselines exceeded the [60-minute target](research-plan-v2-2026-12-21.md#L182-L186).
 
 ## 5. Interpretation
 
@@ -217,7 +223,7 @@ In the blind comparison, the owner reportedly picked the 100-step clip for both 
 
 Even an ideal selection made after seeing the assignments fell short of the coverage threshold at every sampled step. A single fixed set performed worse. This is evidence against the proposed concentration assumption for this clip. Layer-wise streaming, prefetching and selective retention may still help. WanGP already completed the generation at a sampled peak of 6.15 GiB VRAM in run 3.
 
-**Illustrative lower bound on incoming expert bytes.** Consider the scope’s theoretical budget of 12 GiB of VRAM plus 36 GiB of RAM. Assume all 48 GiB are available for expert weights, including cached and prefetched data. Assume the two guidance passes execute in sequence and each touched expert requires its full NVFP4 payload, with no further compression or substitution of saved outputs.
+**Illustrative lower bound on incoming expert bytes.** Consider the [scope’s theoretical budget](scope-2026-12-20.md#L63-L74) of 12 GiB of VRAM plus 36 GiB of RAM. Assume all 48 GiB are available for expert weights, including cached and prefetched data. Assume the two guidance passes execute in sequence and each touched expert requires its full NVFP4 payload, with no further compression or substitution of saved outputs.
 
 For each pass, let D be the total bytes of the distinct expert units it references. **Up to 48 GiB of those weights may already be present at the start of the pass, including weights retained from earlier passes.** At least `max(0, D − 48 GiB)` must enter the pool during that pass. This bound permits the most favorable starting contents for each pass and ignores repeated loads within a pass.
 
@@ -235,22 +241,22 @@ The bound concerns data entering the specified pool. Additional caching outside 
 
 - **Sampling.** The 14 calls comprise two branches at each of seven steps of a single trajectory. Steps 0–2 account for three sevenths of the reported average. Neither the calls nor the layer–head observations represent independent prompt replications.
 - **Memory and time.** The union counts distinct selected triples. Simultaneous residency, reloads and waiting time depend on the implementation. The 7.96 TB process counter and the roughly 1.7 TB host estimate come from different runs and measurement scopes. Three profiled steps cannot establish a 100-step critical path.
-- **Quality.** The exploratory pruning screen covered two prompts, one seed and three timestamps per output and was not blind. The blind comparison covered only the 40-step trial: two prompts, one seed, one pair per prompt, one rater, and the 100-step clip was labelled A in both pairs. There was no listening test and no full quality evaluation.
-- **Reproducibility.** The results cover one runner, weight format, latent shape and machine. The first attempts’ logs for the duplicate p03 and p05 baselines were overwritten. Their clips survived. The complete original raw artifacts are not included in this public snapshot.
+- **Quality.** The unblinded pruning screen covered two prompts, one seed and three timestamps per output. For the 40-step trial, a single rater compared one pair per prompt at one seed. Because the 100-step clip was A both times, we cannot separate a possible preference for the first position from a preference for the clips. We conducted no separate listening test or full quality evaluation.
+- **Reproducibility.** The results cover one runner, weight format, latent shape and machine. The first attempts’ logs for the duplicate p03 and p05 baselines were overwritten. Their clips survived. The project repository and raw artifacts are private, with no public immutable release.
 
 ## 7. Conclusion
 
 WanGP generated a 10-second MAGI-2 Preview clip in 2 h 28 min on a 12 GB GPU. For the same prompt and seed, the best 64 experts per layer and head captured **70.96% of assignments** across seven sampled steps. Even the highest step average, 79.27%, missed the 90% target. The evidence supports a narrow conclusion about concentration at this budget. The performance of alternative cache policies and their SSD demand remain open.
 
-A 40-step trial reduced aggregate process elapsed time by 59.8% across the two prompt pairs, to about an hour per clip, but the owner reportedly preferred the 100-step clip on both prompts. All four completed 100-step baselines exceeded the 60-minute target. The separate 20-step profile identifies attention as the largest measured CUDA time category. Full-schedule routing histograms and an attention probe would address different questions about reuse and computation.
+Reducing the schedule to 40 steps cut combined process time by about 60% on the two matched prompts. The owner preferred the 100-step clip in both comparisons with step counts hidden. All four 100-step baselines exceeded one hour. The separate 20-step profile identifies attention as the largest measured CUDA time category. Full-schedule routing histograms and an attention probe would address different questions about reuse and computation.
 
 ## Reproducibility record
 
-Selected study records are included in this public snapshot. Raw routing dumps and generated media are not included; external references are linked above. Some original private study records are not publicly available.
+This repository is the public edition of the private Cold Tail study repository at `aaae7d8`. It contains the baseline records, analysis, trial and subsequent comparison note. Repository-relative links resolve inside this snapshot; original raw routing dumps and generated media are not included.
 
-- **Jobs and code.** [Run 3 and 4 dialogue job](../configs/baseline-p01_dialogue-s42.json), SHA-256 beginning `0e818b8a`, [20-step profile job](../configs/baseline-jobs/p01_dialogue-s42-20-profile.json), [routing patch](../instrumentation/wangp-57dacc4-route-hook.diff), pruning patch and profile hook.
-- **Routing.** [Run 4 summary](../analysis/run4_route_analysis.json), histogram builder and offline verification script at `8885d04`. The input `route_stats.npz` is stored separately. Its SHA-256 is `971c65e6077d85dea98877f6919e84a1ccbd6e5896b45e1c7efa079f98b0ef5f`.
-- **Output comparisons.** The run 3 and run 4 frame-sequence MD5 values both start with `19c33ccd`. The 20-step profile and controls match on decoded video and audio, with MD5 values starting `929f3801` and `a666a31d` respectively.
-- **40-step trial (pull request #5, `acf9fa9`).** Jobs p01 and p05, result records p01 and p05, and the review.
-- **Compute.** Process elapsed for the four 100-step baselines, the routing repeat and both 40-step trials is 14 h 25 min 34 s; including the two 20-step controls, the profile and failed attempts 1 and 2, 20 h 05 min 45 s. These exclude smoke tests, the pruning screen, the idle stall and the duplicate-chain attempts; an exact total for the whole study is unavailable.
+- **Jobs and code.** [Run 3 and 4 dialogue job](../configs/baseline-p01_dialogue-s42.json), SHA-256 beginning `0e818b8a`, [20-step profile job](../configs/baseline-jobs/p01_dialogue-s42-20-profile.json), [routing patch](../instrumentation/wangp-57dacc4-route-hook.diff), [pruning patch](../instrumentation/wangp-57dacc4-route-hook-and-prune.diff) and [profile hook](../scripts/apply_profile_hook.py).
+- **Routing.** [Run 4 summary](../analysis/run4_route_analysis.json), [histogram builder](../scripts/dump_stats.py) and [offline verification script](../analysis/check_white_paper_v1_2.py). The input `route_stats.npz` is stored separately. Its SHA-256 is `971c65e6077d85dea98877f6919e84a1ccbd6e5896b45e1c7efa079f98b0ef5f`.
+- **Output comparisons.** The run 3 and run 4 frame-sequence MD5 values both start with `19c33ccd`. The [20-step profile and controls](2026-12-24-profile-20step.md#L8-L11) match on decoded video and audio, with MD5 values starting `929f3801` and `a666a31d` respectively.
+- **40-step trial (pull request #5, `acf9fa9`).** Jobs [p01](../configs/baseline-jobs/p01_dialogue-s42-40.json) and [p05](../configs/baseline-jobs/p05_short-s42-40.json), result records [p01](../results/experiment/baseline_p01_dialogue-s42-40.json) and [p05](../results/experiment/baseline_p05_short-s42-40.json), the [review](2026-12-25-40-step-review.md) and the later report of the owner’s choices.
+- **Compute.** The [process logs](2026-12-25-40-step-review.md#L87-L116) total 14 h 25 min 34 s for the four 100-step baselines, the routing repeat and both 40-step trials. Adding two 20-step controls, the profile and failed attempts 1 and 2 brings this to 20 h 05 min 45 s. These subtotals include the second p03 and p05 attempts. They exclude the first attempts whose logs were lost, smoke tests, the aborted sampler check, the pruning screen and the idle stall. Total elapsed time for the whole study is unknown.
 - **Disk accounting.** [GNU du](https://man7.org/linux/man-pages/man1/du.1.html) with `-sm` reports allocated space in MiB. For the utilization bands we paired each disk timestamp with the closest GPU sample, using the earlier sample in a tie, and retained the denoising phase including profiled steps. Disk rates use decimal MB/s.

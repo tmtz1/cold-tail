@@ -1,0 +1,120 @@
+diff --git a/models/magi2/preview_model.py b/models/magi2/preview_model.py
+--- a/models/magi2/preview_model.py
++++ b/models/magi2/preview_model.py
+@@ -20,7 +20,9 @@
+ # routed experts in MMGP expert banks (one per MoE head) streamed through MMGP's ring and computed by its dense pass.
+ import contextlib
+ import itertools
++import json
+ import math
++import os
+ 
+ import torch
+ import torch.nn.functional as F
+@@ -358,6 +360,49 @@
+         return x
+ 
+ 
++# Cold Tail route dump (env-gated; passive unless COLDTAIL_DUMP_DIR is set).
++# COLDTAIL_DUMP_DIR: output directory. COLDTAIL_DUMP_CALLS: comma list of call indices (call = 2*step + branch,
++# branch 0 = conditional, 1 = unconditional). COLDTAIL_DUMP_KEYS: optional comma list of MoE registry keys 0..35.
++_CT_DUMP_DIR = os.environ.get("COLDTAIL_DUMP_DIR", "")
++_CT_DUMP_CALLS = {int(x) for x in os.environ.get("COLDTAIL_DUMP_CALLS", "").split(",") if x.strip()}
++_CT_DUMP_KEYS = {int(x) for x in os.environ.get("COLDTAIL_DUMP_KEYS", "").split(",") if x.strip()}
++
++
++def _ct_wants(call, layer):
++    return bool(_CT_DUMP_DIR) and layer is not None and call in _CT_DUMP_CALLS and (not _CT_DUMP_KEYS or layer in _CT_DUMP_KEYS)
++
++
++def _ct_write(moe, choices, probs):
++    os.makedirs(_CT_DUMP_DIR, exist_ok=True)
++    torch.save({
++        "moe_key": moe._ct_layer,
++        "call": moe._ct_call,
++        "topk_indices": torch.stack(choices),   # [heads, tokens, top_k] uint8
++        "topk_probs": torch.stack(probs),       # [heads, tokens, top_k] float32 (L1-normalised x route_scale)
++    }, os.path.join(_CT_DUMP_DIR, f"moe_key{moe._ct_layer:02d}_call{moe._ct_call:04d}.pt"))
++    if moe._ct_layer == 0:
++        with open(os.path.join(_CT_DUMP_DIR, f"call{moe._ct_call:04d}.meta.json"), "w") as f:
++            json.dump({"call": moe._ct_call, "layer": moe._ct_layer, "seq_sizes": list(moe._ct_seq_sizes or [])}, f)
++
++
++# Cold Tail expert pruning (env-gated; passive unless COLDTAIL_PRUNE_MASK is set).
++# COLDTAIL_PRUNE_MASK: path to a bool .npy [36, 12, 256] -- True = keep, False = pruned.
++# A pruned expert is excluded from the top-k choice (masked to -inf on the selection score only);
++# the surviving top-k keep their sigmoid scores, L1-normalised exactly as before.
++_CT_PRUNE_MASK = os.environ.get("COLDTAIL_PRUNE_MASK", "")
++_CT_PRUNE_ARR = None
++
++
++def _ct_keep_mask(layer):
++    global _CT_PRUNE_ARR
++    if not _CT_PRUNE_MASK or layer is None:
++        return None
++    if _CT_PRUNE_ARR is None:
++        import numpy as np
++        _CT_PRUNE_ARR = np.load(_CT_PRUNE_MASK)
++    return torch.from_numpy(_CT_PRUNE_ARR[layer]).to(torch.bool)
++
++
+ class _Router(nn.Module):
+     def __init__(self, experts):
+         super().__init__()
+@@ -381,21 +426,38 @@
+         for bank in self.banks:
+             bank.streamed_pairs, bank.dense_pass = 1, True
+         self.router = _Router(heads * experts)
++        self._ct_layer = None      # MoE registry key 0..35, set by Magi2PreviewTransformer.__init__
++        self._ct_call = 0          # per-instance counter of forward calls (call = 2*step + branch)
++        self._ct_seq_sizes = None  # [video, audio, text] token counts, stashed by MultiHeadMoELayer.forward
+ 
+     def forward(self, prepared, split_linear, n, device):
+         """The routed experts of split_linear(x) (x prepared by mmgp: each head's 256 columns projected on their own, never the whole
+         split output), as (n, heads * d_head) bf16."""
+         out = torch.empty(n, self.heads, self.d_head, dtype=torch.bfloat16, device=device)
++        ct_dump = _ct_wants(self._ct_call, self._ct_layer)
++        ct_choice, ct_probs = [], []
+         for head, bank in enumerate(self.banks):
+             rows = slice(head * self.experts, (head + 1) * self.experts)
+             x_head = offload.linear_rows(split_linear, prepared, head * self.d_head, (head + 1) * self.d_head)
+             scores = (x_head.float() @ self.gate[rows].t()).sigmoid_()
+-            choice = (scores + self.router.expert_bias[rows]).topk(self.top_k, dim=-1).indices
++            sel = scores + self.router.expert_bias[rows]
++            keep = _ct_keep_mask(self._ct_layer)
++            if keep is not None:
++                sel = sel.masked_fill(~keep[head].to(sel.device), float("-inf"))
++            choice = sel.topk(self.top_k, dim=-1).indices
++            del sel
+             probs = scores.gather(-1, choice)
+             del scores
+             probs = probs / probs.sum(-1, keepdim=True).clamp_min(1e-12) * self.route_scale
++            if ct_dump:
++                ct_choice.append(choice.detach().to(torch.uint8).cpu())
++                ct_probs.append(probs.detach().to(torch.float32).cpu())
+             out[:, head] = bank(x_head, choice, probs)
+             del x_head, choice, probs
++        if ct_dump:
++            _ct_write(self, ct_choice, ct_probs)
++        del ct_choice, ct_probs
++        self._ct_call += 1
+         return out.view(n, -1)
+ 
+ 
+@@ -418,6 +480,7 @@
+         x = x_list.pop()
+         self.pre_norm(x, seq, out=x)
+         prepared = offload.prepare_linear_input([x], [self.split_linear])
++        self.moe_mlp._ct_seq_sizes = list(seq.sizes)
+         out = self.merge_linear(self.moe_mlp(prepared, self.split_linear, x.shape[0], x.device))
+         del prepared
+         ops.mlp([x], self.shared_expert_fc1, self.shared_expert_fc2, "swiglu7", residual=out)
+@@ -546,6 +609,8 @@
+         self.pre_adapter = PreAdapter(width, cfg["head_dim"], cfg["video_channels"], cfg["audio_channels"], cfg["text_channels"])
+         self.post_adapter = PostAdapter(width, cfg["video_channels"], cfg["audio_channels"])
+         self.block = _Block(cfg)
++        for ct_key, ct_layer in enumerate(l for l in self.block.layers if isinstance(l.mlp, MultiHeadMoELayer)):
++            ct_layer.mlp.moe_mlp._ct_layer = ct_key
+         self._interrupt_check = None
+ 
+     def modality_linears(self):

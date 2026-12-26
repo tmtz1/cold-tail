@@ -1,0 +1,15 @@
+{
+  "model_type": "magi2",
+  "prompt": "context: a sunlit morning kitchen in a small apartment\nA woman in a grey hoodie stands at the counter, half-turned toward the doorway, gesturing with one hand. She speaks, waits, then smiles and shakes her head. Medium handheld shot, warm window light.\naesthetics: style=realistic drama; mood=warm; color=golden morning tones\naudio: language=English; speakers=<subject 1>; ambience=coffee maker hum, birds outside the window\nsubjects:\n - <subject 1> | a woman in her late twenties (center; facing right) :: gender=female; age_group=young adult; clothing=grey hoodie\ntimeline:\n - 00:00.0-00:05.0 medium shot of <subject 1> speaking toward the doorway\n   - dialogue <subject 1>: You're late again. (00:01.0-00:02.5)\n - 00:05.0-00:10.0 close-up of <subject 1> smiling and shaking her head\n   - dialogue <subject 1>: I made coffee anyway. (00:06.0-00:07.5)",
+  "seed": 42,
+  "num_inference_steps": 20,
+  "guidance_scale": 5.0,
+  "audio_guidance_scale": 7.0,
+  "flow_shift": 7.0,
+  "sample_solver": "unipc",
+  "video_length": 125,
+  "resolution": "896x512",
+  "image_mode": 0,
+  "image_prompt_type": "",
+  "prompt_enhancer": ""
+}

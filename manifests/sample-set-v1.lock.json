@@ -1,0 +1,28 @@
+{
+  "file_sha256": "84fa0b72a79705b00103e8495188fa3671c489547db82d6b48b6a148be0d7107",
+  "frozen_at": "2026-12-22T18:06:07Z",
+  "name": "cold-tail sample set v1",
+  "prompt_sha256": {
+    "p01_dialogue": "fcb9d1eb846b5d330e7eac9ee55e2b8cc468bbd9a4de94670abf5091ca7236f9",
+    "p02_camera": "32fd91a28a35fab47db6539a79b263529aad8e1bdb921fd1d2f78e54c12c5dba",
+    "p03_texture": "6435c93081686262d1d62b50f82a203d7ffb684a45cb8934ec4c6e7f6f565cde",
+    "p04_crowd": "7ac42571512dd2fd1bfa14b6cd486f6512894e2dfe960a8811eabdee358a3673",
+    "p05_short": "f45b2a4be4f2bbad27856cd2eceaaaa0fab5162bddc5de372ef85f297ea92f27",
+    "p06_long_structured": "07b0db80cd1b98b9094591cd6ad413b5eedb8e12856a747087496e80c9303ac2"
+  },
+  "seeds": [
+    42,
+    1337
+  ],
+  "settings": {
+    "audio_guidance_scale": 7.0,
+    "flow_shift": 7.0,
+    "fps": 12.5,
+    "guidance_scale": 5.0,
+    "num_inference_steps": 100,
+    "resolution": "896x512",
+    "sample_solver": "unipc",
+    "video_length": 125
+  },
+  "source": "configs/sample-set-v1.json"
+}

@@ -1,0 +1,15 @@
+{
+  "model_type": "magi2",
+  "prompt": "context: a high mountain ridge at sunrise\nA wide landscape of snow-dusted peaks above a low sea of clouds. The camera glides forward slowly, then rises gently over the ridge. Soft dawn light, distant haze.\naesthetics: style=cinematic documentary; mood=serene; color=cool blue and pale gold\naudio: language=English; speakers=none; ambience=wind, distant birds\ntimeline:\n - 00:00.0-00:05.0 wide shot of a mountain ridge above a sea of clouds\n   - camera: slow forward glide\n - 00:05.0-00:10.0 the camera rises gently over the ridge to reveal the far valley",
+  "seed": 42,
+  "num_inference_steps": 100,
+  "guidance_scale": 5.0,
+  "audio_guidance_scale": 7.0,
+  "flow_shift": 7.0,
+  "sample_solver": "unipc",
+  "video_length": 125,
+  "resolution": "896x512",
+  "image_mode": 0,
+  "image_prompt_type": "",
+  "prompt_enhancer": ""
+}
